@@ -1,3 +1,19 @@
+//    Shifty, web server to accept file uploads on your local network.
+//    Copyright (C) 2026  Fabian Bergström
+//
+//    This program is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU Affero General Public License as published
+//    by the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    This program is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU Affero General Public License for more details.
+//
+//    You should have received a copy of the GNU Affero General Public License
+//    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 package main
 
 import (
@@ -90,10 +106,16 @@ func dumpHandler(w http.ResponseWriter, r *http.Request) {
 
 //go:embed index.html
 var indexHTML string
+//go:embed LICENSE.txt
+var licenseTXT string
+//go:embed shifty.go
+var sourceCode string
 
 func main() {
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, indexHTML) })
 	http.HandleFunc("/dump", dumpHandler)
+	http.HandleFunc("/source", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, sourceCode) })
+	http.HandleFunc("/copyright", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, licenseTXT) })
 
 	fmt.Println("Server running on :8000")
 	log.Fatal(http.ListenAndServe(":8000", nil))
