@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Shifty</title>
+        <!-- Thanks for the cascading style sheet, uncredited LLM! -->
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f0f0f0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+            }
+            .container {
+                background-color: #fff;
+                padding: 20px;
+                border: 1px solid #ccc;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                border-radius: 8px;
+                width: 300px;
+                text-align: center;
+            }
+            .container h2 {
+                margin-bottom: 20px;
+                color: #333;
+            }
+            .container input[type="file"] {
+                display: block;
+                margin: 0 auto 20px;
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .container input[type="submit"] {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 4px;
+                background-color: darkorange;
+                color: #fff;
+                cursor: pointer;
+                font-size: 16px;
+            }
+            .container input[type="submit"]:hover {
+                background-color: orange;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>Shift Your Dumps Here!</h2>
+            <p>The white zone is for loading and unloading only.</p>
+            <form action="/dump" method="post" enctype="multipart/form-data">
+                <input type="file" name="load" required />
+                <input type="submit" value="Dump" />
+            </form>
+        </div>
+    </body>
+</html>
