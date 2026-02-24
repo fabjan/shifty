@@ -1,18 +1,19 @@
 ## Shifty
 
-Shifty is a little webserver that let's you accept file uploads.
+Shifty is a little webserver that lets you accept file uploads.
 
 I use it to accept files from phones on our home WiFi.
 
 ## Usage
 
 ```
-Usage of ./shifty:
-  -iface string
-    	interface to listen on
-  -port int
-    	port to listen on (default 8000)
+$ go build
+$ ./shifty -iface 192.168.1.92 -port 8000
 ```
+
+## A screenshot
+
+![](screenshot.png)
 
 ## Is it secure?
 
