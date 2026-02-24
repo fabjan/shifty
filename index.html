@@ -39,7 +39,7 @@
                 border: 1px solid #ccc;
                 box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
                 border-radius: 8px;
-                width: 300px;
+                width: 400px;
                 text-align: center;
             }
             .container h2 {
@@ -67,6 +67,9 @@
             .container input[type="submit"]:hover {
                 background-color: orange;
             }
+            .qrcode {
+                margin: 20px;
+            }
             .links {
                 margin-top: 20px;
                 list-style-type: "☞ ";
@@ -83,6 +86,16 @@
                 text-decoration: underline;
             }
         </style>
+        <script type="text/javascript" src="qrcode.js"></script>
+        <script>
+            addEventListener("load", function () {
+                var qr = qrcode(0, "M");
+                qr.addData("{{qrdata}}");
+                qr.make();
+                var img = qr.createImgTag(10, 20);
+                document.getElementById("qrcode").innerHTML = img;
+            });
+        </script>
     </head>
     <body>
         <div class="container">
@@ -92,9 +105,16 @@
                 <input type="file" name="load" required />
                 <input type="submit" value="Dump" />
             </form>
+            <h2>Using another device?</h2>
+            <div id="qrcode" class="qrcode"></div>
             <ul class="links">
                 <li><a href="/copyright">Licensed under GNU AGPLv3</a></li>
                 <li><a href="/source">Download the source code</a></li>
+                <li>
+                    <a href="https://github.com/kazuhikoarase/qrcode-generator"
+                        >QR code generator library</a
+                    >
+                </li>
             </ul>
         </div>
     </body>

@@ -20,6 +20,7 @@ import (
 	"crypto/sha1"
 	_ "embed"
 	"encoding/hex"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -28,6 +29,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 )
 
 // TODO make configurable
@@ -99,6 +101,7 @@ func dumpHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Printf("File type: %v\n", header.Header)
 	fmt.Printf("File size: %d\n", header.Size)
 
+	w.Header().Set("content-type", "text/html; charset=UTF-8")
 	fmt.Fprintf(w, "<html><p>Thank you! <a href=\"/\">back to upload</a></p>")
 
 	return
@@ -106,17 +109,49 @@ func dumpHandler(w http.ResponseWriter, r *http.Request) {
 
 //go:embed index.html
 var indexHTML string
+
+//go:embed qrcode.js
+var qrcodeJS string
+
 //go:embed LICENSE.txt
 var licenseTXT string
+
 //go:embed shifty.go
 var sourceCode string
 
 func main() {
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, indexHTML) })
-	http.HandleFunc("/dump", dumpHandler)
-	http.HandleFunc("/source", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, sourceCode) })
-	http.HandleFunc("/copyright", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, licenseTXT) })
+	iface := flag.String("iface", "", "interface to listen on")
+	port := flag.Int("port", 8000, "port to listen on")
+	flag.Parse()
 
-	fmt.Println("Server running on :8000")
-	log.Fatal(http.ListenAndServe(":8000", nil))
+	if *iface == "" {
+		log.Fatalf("You must specify what interface to listen on.")
+	}
+
+	addr := fmt.Sprintf("%s:%d", *iface, *port)
+	myURL := fmt.Sprintf("http://%s", addr)
+
+	http.HandleFunc("/dump", dumpHandler)
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/html; charset=UTF-8")
+		html := strings.ReplaceAll(indexHTML, "{{qrdata}}", myURL)
+		fmt.Fprint(w, html)
+	})
+	http.HandleFunc("/qrcode.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/javascript")
+		fmt.Fprint(w, qrcodeJS)
+	})
+
+	http.HandleFunc("/source", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/plain; charset=UTF-8")
+		fmt.Fprint(w, sourceCode)
+	})
+	http.HandleFunc("/copyright", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/plain; charset=UTF-8")
+		fmt.Fprint(w, licenseTXT)
+	})
+
+	fmt.Printf("Server running on http://%s\n", addr)
+	log.Fatal(http.ListenAndServe(addr, nil))
 }
